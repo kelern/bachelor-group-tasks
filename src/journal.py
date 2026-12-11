@@ -11,6 +11,10 @@ class LabJournal:
 
     # --- обязательные методы коллекции ---
 
+    def has_id(self, sample_id: str) -> bool:
+        """Проверка уникальности номера до создания объекта."""
+        return sample_id.strip() in self._samples
+
     def register(self, sample: Sample) -> None:
         """Метод 4. Зарегистрировать пробу с уникальным номером."""
         if sample.sample_id in self._samples:

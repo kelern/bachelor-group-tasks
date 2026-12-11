@@ -31,28 +31,34 @@ def main():
             if cmd == "0":
                 break
             elif cmd == "1":
-                s = Sample(input("Номер пробы: "), input("Скважина: "), input("Дата отбора (ГГГГ-ММ-ДД): "))
+                sid = ui.ask_text("Номер пробы: ")
+                while journal.has_id(sid):
+                    print("Ошибка: проба %s уже зарегистрирована, выберите другой номер." % sid)
+                    sid = ui.ask_text("Номер пробы: ")
+                s = Sample(sid, ui.ask_text("Скважина: "), ui.ask_date("Дата отбора (ГГГГ-ММ-ДД): "))
                 journal.register(s)
                 print("Зарегистрирована: %s" % s)
                 changed = True
             elif cmd == "2":
-                s = journal.find(input("Номер: "))
+                s = journal.find(ui.ask_text("Номер: "))
                 print(s if s else "Проба не найдена.")
             elif cmd == "3":
-                found = journal.history_of_well(input("Скважина: "))
+                found = journal.history_of_well(ui.ask_text("Скважина: "))
                 if not found:
                     print("Проб по скважине нет.")
                 for s in found:
                     print(s)
             elif cmd == "4":
-                s = journal.find(input("Номер: "))
+                s = journal.find(ui.ask_text("Номер: "))
                 if not s:
                     raise ValueError("проба не найдена")
+                if not s.is_pending():
+                    raise ValueError("результат уже записан; для замены используйте команду 5")
                 s.set_result(ui.ask_positive("Плотность, кг/м3: "))
                 print("Результат записан: %d кг/м3." % s.density)
                 changed = True
             elif cmd == "5":
-                s = journal.find(input("Номер: "))
+                s = journal.find(ui.ask_text("Номер: "))
                 if not s:
                     raise ValueError("проба не найдена")
                 if s.density is None:
@@ -64,7 +70,7 @@ def main():
                 else:
                     print("Замена отменена.")
             elif cmd == "6":
-                sid = input("Номер: ").strip()
+                sid = ui.ask_text("Номер: ")
                 if not journal.find(sid):
                     raise ValueError("проба не найдена")
                 if ui.confirm("Удалить пробу %s?" % sid):
@@ -87,7 +93,7 @@ def main():
                         print("%s: проб %d, измерений 0, нет измерений"
                               % (well, st["probes"]))
                     else:
-                        print("%s: проб %d, измерений %d, мин %d, макс %d, средняя %.1f кг/м3"
+                        print("%s: проб %d, измерений %d, мин %d кг/м3, макс %d кг/м3, средняя %.1f кг/м3"
                               % (well, st["probes"], st["measured"],
                                  st["min"], st["max"], st["avg"]))
             elif cmd == "9":
@@ -105,7 +111,8 @@ def main():
                 for well in sorted(last):
                     print("%s: %s" % (well, last[well]))
             elif cmd == "11":
-                diff = journal.compare(input("Номер первой пробы: "), input("Номер второй пробы: "))
+                diff = journal.compare(ui.ask_text("Номер первой пробы: "),
+                                       ui.ask_text("Номер второй пробы: "))
                 print("Разность плотностей (вторая - первая): %d кг/м3" % diff)
             else:
                 print("Нет такой команды.")
